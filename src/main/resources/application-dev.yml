@@ -1,0 +1,42 @@
+# You can configure application properties using three methods:
+# 1. Command line arguments: On terminal,
+  #  1st do mvn clean -> mvn package -> java -jar E:\SpringBoot\journalApp\target\journalApp-0.0.1-SNAPSHOT.jar --<write property> and press enter.
+# 2. application.properties
+# 3. application.yml (YAML that stands for YAML ain't markup language)
+
+spring:
+  data:
+    mongodb:
+      uri: mongodb+srv://agnivesh072:Prashu%40147@cluster0.bdqr2kh.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+      database: journaldb
+      auto-index-creation: true
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: agniveshm310505@gmail.com
+    password: qmgo lrvv afld zexx
+    properties:
+      mail:
+        smtp:
+          auth: true #authorization
+          starttls: #start transport layer security
+            enable: true #encryption
+
+server:
+  port: 8080
+  servlet:
+    context-path: /journal
+
+weather_api_key: 4abec33ef4ef3bbc843dc2513759c5ad
+
+logging:
+  level:
+    org:
+      springframework:
+        security: DEBUG # This will show us exactly what Spring Security is doing
+    net:
+      engineeringdigest:
+        journalApp: DEBUG # This will show logs from your app
+    org.springframework.web: DEBUG
+    org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: TRACE
+    net.engineeringdigest.journalApp: DEBUG

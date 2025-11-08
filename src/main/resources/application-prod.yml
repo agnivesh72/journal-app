@@ -1,0 +1,18 @@
+# You can configure application properties using three methods:
+# 1. Command line arguments: On terminal,
+  #  1st do mvn clean -> mvn package -> java -jar E:\SpringBoot\journalApp\target\journalApp-0.0.1-SNAPSHOT.jar --<write property> and press enter.
+# 2. application.properties
+# 3. application.yml (YAML that stands for YAML ain't markup language)
+
+spring:
+  data:
+    mongodb:
+      uri: mongodb+srv://agnivesh072:Prashu%40147@cluster0.bdqr2kh.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+      database: journaldb
+      auto-index-creation: true
+
+server:
+  port: 8081
+  servlet:
+    context-path: /journal
+

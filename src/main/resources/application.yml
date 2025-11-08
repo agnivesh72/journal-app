@@ -1,0 +1,55 @@
+## 2 profiles -> Dev and Prod (Edit config And env varia set to spring.profiles.active=dev)
+## Or ese alg se ek main yml file bnake bhi krskte
+#
+spring:
+  profiles:
+    active: dev
+
+#  **********LOGGING*********
+
+##  1. Logging is an essential aspect of application development that allows developers to monitor and troubleshoot their
+##   applications.
+##
+##  2. SpringBooot supports various logging frameworks:-
+##
+##   Logback: A popular logging framework that serves as the default in many Spring Boot applications. It offers a flexible
+##   configuration and good performance.(Generally used and default config in springboot). Provides good combo of
+##   flexibility and simplicity
+##
+##   Log4j2: Another widely used logging framework with features such as asynchronous logging and support for various
+##   output formats.(Advanced)
+##
+##   Java Util Logging (JUL): The default logging framework included in the Java Standard Edition. While it's less
+##   feature-rich than some third-party frameworks, it is straightforward and is part of the Java platform.(very simple)
+##
+##  3. The default configuration is embedded in SpringBoot libraries, and it may not be visible into your source code.
+##  If you want to customize the logging configuration, you can create your own logback-spring.xml or logback.xml file in
+##   the src/main/resources directory. When Spring Boot detects this file in your project, it will use it instead of the
+##   default configuration.
+##
+##  4. Logging levels help in categorizing log statements based on their severity.
+##   Common levels are :- Trace, Debug, Info, Warn, Error.
+##   By default logging is enabled for INFO, WARN, ERROR.
+##
+##  5. SpringBoot provides annotations like @Slf4j and @Log4j2 that you can use automatically to inject logger instances
+##   into your classes.
+#
+##This is how Nothing will be printed on console if you enable this except spring icon and eroors generated.
+##logging:
+##  level:
+##    root: ERROR
+#
+##This is how Nothing will be printed on console if you enable this.
+##logging:
+##  level:
+##    root: OFF
+#
+#logging:
+#  level:
+#    net:
+#      engineeringdigest:
+#        journalApp: DEBUG #Will enable debug and also will only print debug and more severe than debug levels. (Won't print TRACE)
+#
+##Severity Priority: Trace < Debug < Info < Warn < Error
+
+#But this isnt a good way to implement logging. Therefore, we make logback.xml.
