@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journal App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+        extend: {
+            fontFamily: {
+            sans: ['"Inter"', 'ui-sans-serif', 'system-ui'],
+            },
+            colors: {
+            primary: '#4f46e5',  
+            secondary: '#6366f1', 
+            accent: '#fbbf24',
+            },
+        },
+        },
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        
+        .loader {
+            border-top-color: #3498db;
+            -webkit-animation: spin 1s linear infinite;
+            animation: spin 1s linear infinite;
+        }
+
+        a:hover {
+        transform: translateY(-2px);
+        }
+
+
+        @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+        animation: fadeIn 0.4s ease-in-out;
+        }
+
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeSlideOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-15px); }
+}
+
+.transition-section {
+  animation: fadeSlideIn 0.6s ease forwards;
+}
+
+.fade-out {
+  animation: fadeSlideOut 0.4s ease forwards;
+}
+
+    </style>
+</head>
+
+<body class="min-h-screen font-sans bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 transition-all duration-700 animate-fade-in overflow-x-hidden">
+
+    <div class="min-h-screen flex items-center justify-center">
+
+        
+        <div id="auth-container" class="w-full max-w-md p-8 space-y-6 bg-white/70 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/20 transition-all animate-fade-in">
+            
+            
+            <form id="login-form" class="space-y-6">
+                <h2 class="text-3xl font-bold text-center text-gray-900">Sign in to your Journal</h2>
+                <div>
+                    <label for="login-username" class="block text-sm font-medium text-gray-700">Username</label>
+                    <input id="login-username" name="username" type="text" required
+                        class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-lg bg-white/70 backdrop-blur-md shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all" placeholder = "Username">
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <input id="login-password" name="password" type="password" required
+                        class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-lg bg-white/70 backdrop-blur-md shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all" placeholder = "Password">
+                </div>
+
+                <div id="login-error" class="text-sm text-red-600 hidden"></div>
+
+                <div>
+                    <button id="login-button" type="submit"
+                        class="w-full py-2 px-4 rounded-lg font-medium text-white text-sm shadow-md bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-400 transform hover:-translate-y-0.5 transition-all">
+                        Sign in
+                    </button>
+                </div>
+                <p class="text-sm text-center text-gray-600">
+                    Don't have an account?
+                    <a href="#" id="show-signup" class="font-medium text-indigo-600 hover:text-indigo-500">
+                        Sign up here
+                    </a>
+                </p>
+            </form>
+
+            
+            <form id="signup-form" class="space-y-6 hidden">
+                <h2 class="text-3xl font-bold text-center text-gray-900">Create an Account</h2>
+                <div>
+                    <label for="signup-username" class="block text-sm font-medium text-gray-700">Username</label>
+                    <input id="signup-username" name="username" type="text" required
+                        class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label for="signup-password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <input id="signup-password" name="password" type="password" required
+                        class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <div id="signup-error" class="text-sm text-red-600 hidden"></div>
+
+                <div>
+                    <button id="signup-button" type="submit"
+                        class="w-full py-2 px-4 rounded-lg font-medium text-white text-sm shadow-md bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-300 transform hover:-translate-y-0.5 transition-all">
+                        Create Account
+                    </button>
+                </div>
+                <p class="text-sm text-center text-gray-600">
+                    Already have an account?
+                    <a href="#" id="show-login" class="font-medium text-indigo-600 hover:text-indigo-500">
+                        Sign in here
+                    </a>
+                </p>
+            </form>
+        </div>
+
+                
+        <div id="journal-container" class="w-full max-w-5xl mx-auto mt-16 mb-20 p-10 hidden bg-white/60 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/20 animate-fade-in">
+
+        
+        
+        <div class="flex justify-between items-center mb-8">
+        <h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-600 via-purple-500 to-pink-500 text-transparent bg-clip-text drop-shadow">My Journal</h1>
+        <div class="flex space-x-3">
+            <button id="new-entry-btn"
+            class="py-2 px-4 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium hover:shadow-lg hover:scale-105 transition-all duration-300">
+            + New Entry
+            </button>
+            <button id="profile-btn"
+            class="p-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-semibold 
+                    shadow-md hover:shadow-lg hover:scale-105 transition-all duration-300">
+            <span class="text-lg">👤</span>
+            </button>
+            <button id="logout-button"
+            class="py-2 px-4 rounded-lg bg-gradient-to-r from-red-500 to-rose-500 text-white font-medium hover:shadow-lg hover:scale-105 transition-all duration-300">
+            Sign Out
+            </button>
+        </div>
+        </div>
+
+
+        
+        <div class="flex flex-col lg:flex-row gap-8">
+            
+            <div class="lg:w-2/3">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4 border-b-2 border-purple-300/40 pb-2">Your Entries</h2>
+
+                
+                <div id="journal-loader" class="hidden flex justify-center items-center">
+                    <div class="loader w-8 h-8 border-4 border-gray-200 rounded-full animate-spin"></div>
+                    <span class="ml-2 text-gray-500 text-sm">Loading entries...</span>
+                </div>
+
+                
+                <p id="no-entries-message" class="hidden text-gray-500 text-sm italic">
+                    No journal entries yet. Add your first one!
+                </p>
+
+                
+                <div id="journal-entries-list" class="space-y-6"></div>
+            </div>
+
+
+        </div> 
+
+        </div>
+
+
+
+    
+    <script>
+        
+        document.addEventListener('DOMContentLoaded', () => {
+
+        
+            const API_BASE_URL = 'http://localhost:8080/journal';
+
+            
+            const authContainer = document.getElementById('auth-container');
+            const journalContainer = document.getElementById('journal-container');
+
+            
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const showSignupLink = document.getElementById('show-signup');
+            const showLoginLink = document.getElementById('show-login');
+
+            
+            const loginButton = document.getElementById('login-button');
+            const loginUsernameInput = document.getElementById('login-username');
+            const loginPasswordInput = document.getElementById('login-password');
+            const loginError = document.getElementById('login-error');
+
+            
+            const signupButton = document.getElementById('signup-button');
+            const signupUsernameInput = document.getElementById('signup-username');
+            const signupPasswordInput = document.getElementById('signup-password');
+            const signupError = document.getElementById('signup-error');
+
+            
+            const logoutButton = document.getElementById('logout-button');
+            const saveEntryButton = document.getElementById('save-entry-button');
+            const newEntryForm = document.getElementById('new-entry-form');
+            const entryTitleInput = document.getElementById('entry-title');
+            const entryContentInput = document.getElementById('entry-content');
+            const entryError = document.getElementById('entry-error');
+            const journalEntriesList = document.getElementById('journal-entries-list');
+            const journalLoader = document.getElementById('journal-loader');
+            const noEntriesMessage = document.getElementById('no-entries-message');
+
+            
+            let token = null;
+
+                        
+            const editModal = document.getElementById('editModal');
+            const deleteModal = document.getElementById('deleteModal');
+
+            
+            const editTitleInput = document.getElementById('editTitle');
+            const editContentInput = document.getElementById('editContent');
+            const saveEditBtn = document.getElementById('saveEdit');
+            const cancelEditBtn = document.getElementById('cancelEdit');
+
+            
+            const confirmDeleteBtn = document.getElementById('confirmDelete');
+            const cancelDeleteBtn = document.getElementById('cancelDelete');
+
+            
+            let currentEntryId = null;
+
+
+            
+            function showAuthError(element, message) {
+                element.textContent = message;
+                element.classList.remove('hidden');
+            }
+
+            
+            function clearAuthErrors() {
+            if (loginError) loginError.classList.add('hidden');
+            if (signupError) signupError.classList.add('hidden');
+            if (entryError) entryError.classList.add('hidden');
+}
+
+
+            
+            function showJournalPage(isLoggedIn) {
+            if (isLoggedIn) {
+                
+                authContainer.classList.add('fade-out');
+                setTimeout(() => {
+                authContainer.classList.add('hidden');
+                authContainer.classList.remove('fade-out');
+                journalContainer.classList.remove('hidden');
+                journalContainer.classList.add('transition-section');
+                fetchJournalEntries();
+                }, 350);
+            } else {
+                
+                journalContainer.classList.add('fade-out');
+                setTimeout(() => {
+                journalContainer.classList.add('hidden');
+                journalContainer.classList.remove('fade-out');
+                authContainer.classList.remove('hidden');
+                authContainer.classList.add('transition-section');
+                }, 350);
+            }
+}
+
+
+            
+            function showSignupForm(show) {
+                if (show) {
+                    loginForm.classList.add('hidden');
+                    signupForm.classList.remove('hidden');
+                } else {
+                    loginForm.classList.remove('hidden');
+                    signupForm.classList.add('hidden');
+                }
+                clearAuthErrors();
+            }
+
+            
+
+            
+            async function handleLogin(event) {
+                event.preventDefault(); 
+                clearAuthErrors();
+                const username = loginUsernameInput.value;
+                const password = loginPasswordInput.value;
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/public/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ userName: username, password: password })
+                    });
+
+                    if (response.ok) {
+                        token = await response.text();
+                        localStorage.setItem('journalToken', token); 
+                        localStorage.setItem('journalUsername', username);
+                        showJournalPage(true); 
+                    } else {
+                        const errorText = await response.text();
+                        showAuthError(loginError, errorText || 'Incorrect username or password');
+                    }
+                } catch (error) {
+                    console.error('Network error during login:', error);
+                    showAuthError(loginError, 'Cannot connect to server. Is it running?');
+                }
+            }
+
+            
+            async function handleSignup(event) {
+                event.preventDefault();
+                clearAuthErrors();
+                const username = signupUsernameInput.value;
+                const password = signupPasswordInput.value;
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/public/signup`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ userName: username, password: password })
+                    });
+
+                    if (response.ok) {
+                        
+                        showToast('🎉 Account created! Please sign in.', 'success');
+                        showSignupForm(false); 
+                    } else {
+                        const errorText = await response.text();
+                        showAuthError(signupError, errorText || 'Could not create account.');
+                    }
+                } catch (error) {
+                    console.error('Network error during signup:', error);
+                    showAuthError(signupError, 'Cannot connect to server. Is it running?');
+                }
+            }
+
+            
+            function handleLogout() {
+                token = null;
+                localStorage.removeItem('journalToken');
+                showJournalPage(false);
+                
+                journalEntriesList.innerHTML = '';
+            }
+
+            
+            async function fetchJournalEntries() {
+                if (!token) return;
+
+                journalLoader.classList.remove('hidden'); 
+                noEntriesMessage.classList.add('hidden');
+                journalEntriesList.innerHTML = ''; 
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/journal`, {
+                        method: 'GET',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 404) {
+                            
+                            noEntriesMessage.classList.remove('hidden');
+                            return;
+                        }
+                        
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    
+                    const entries = await response.json();
+                    console.log("Entries from backend:", entries);
+
+                    if (entries.length === 0) {
+                        noEntriesMessage.classList.remove('hidden');
+                    } else {
+                        renderEntries(entries);
+                    }
+
+                } catch (error) {
+                    console.error('Error fetching entries:', error);
+                    alert('Could not fetch entries. Your session may have expired. Please log out and log back in.');
+                    handleLogout();
+                } finally {
+                    journalLoader.classList.add('hidden'); 
+                }
+            }
+            
+            
+            function renderEntries(entries) {
+            journalEntriesList.innerHTML = ''; 
+
+            entries.forEach(entry => {
+                const entryDiv = document.createElement('div');
+
+                
+                const date = new Date(entry.date);
+                const formattedDate = date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+                });
+
+                // Beautiful gradient glow card ✨
+                entryDiv.innerHTML = `
+                <a href="view-entry.html?id=${entry._id || entry.id}" 
+                    class="block p-6 rounded-xl shadow-lg bg-white/70 backdrop-blur-md border border-white/20 
+           hover:shadow-xl hover:scale-[1.02] hover:bg-gradient-to-br hover:from-indigo-50 hover:to-pink-50 
+           transition-all duration-300">
+                    <h3 class="text-xl font-semibold text-indigo-700 mb-1">${entry.title}</h3>
+                    <p class="text-sm text-gray-600">${formattedDate}</p>
+                </a>
+                `;
+
+                journalEntriesList.appendChild(entryDiv);
+            });
+}
+
+
+
+
+            
+            async function handleSaveEntry(event) {
+                event.preventDefault();
+                if (!token) return;
+                clearAuthErrors();
+
+                const title = entryTitleInput.value;
+                const content = entryContentInput.value;
+
+                try {
+                    
+                    const response = await fetch(`${API_BASE_URL}/journal`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ title: title, content: content })
+                    });
+
+                    if (response.ok) {
+                        
+                        newEntryForm.reset(); 
+                        fetchJournalEntries(); 
+                    } else {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                } catch (error) {
+                    console.error('Error saving entry:', error);
+                    showAuthError(entryError, 'Could not save entry. Please try again.');
+                }
+            }
+
+            
+            function handleDeleteEntry(event) {
+            if (!event.target.classList.contains('delete-button')) return;
+            if (!token) return;
+
+            currentEntryId = event.target.dataset.id;
+            deleteModal.classList.remove('hidden');
+            }
+
+            
+            confirmDeleteBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/id/${currentEntryId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                deleteModal.classList.add('hidden');
+                fetchJournalEntries();
+                } else {
+                alert("Error deleting entry.");
+                }
+            } catch (err) {
+                alert("Network error during delete.");
+            }
+            });
+
+            
+            cancelDeleteBtn.addEventListener('click', () => {
+            deleteModal.classList.add('hidden');
+            });
+
+
+            
+            function handleEditEntry(event) {
+            if (!event.target.classList.contains('edit-button')) return;
+            if (!token) return;
+
+            const entryDiv = event.target.closest('div.bg-white');
+            const entryId = event.target.dataset.id;
+            const title = entryDiv.querySelector('h3').textContent;
+            const content = entryDiv.querySelector('p.text-gray-700').textContent;
+
+            currentEntryId = entryId;
+
+            
+            editTitleInput.value = title;
+            editContentInput.value = content;
+
+            
+            editModal.classList.remove('hidden');
+            }
+
+            
+            saveEditBtn.addEventListener('click', async () => {
+            const newTitle = editTitleInput.value.trim();
+            const newContent = editContentInput.value.trim();
+            if (!newTitle || !newContent) return alert("Title and content can't be empty");
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/id/${currentEntryId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ title: newTitle, content: newContent })
+                });
+
+                if (response.ok) {
+                editModal.classList.add('hidden');
+                fetchJournalEntries(); 
+                } else {
+                alert("Error updating entry.");
+                }
+            } catch (err) {
+                alert("Network error during edit.");
+            }
+            });
+
+            
+            cancelEditBtn.addEventListener('click', () => {
+            editModal.classList.add('hidden');
+            });
+
+
+            
+function showToast(message, type = "success") {
+  const toast = document.getElementById('toast');
+  const toastContent = document.getElementById('toast-content');
+
+  
+  const colors = {
+    success: 'from-green-500 to-emerald-500',
+    error: 'from-red-500 to-rose-600',
+    info: 'from-indigo-500 to-purple-500'
+  };
+
+  toastContent.textContent = message;
+  toastContent.className = `bg-gradient-to-r ${colors[type]} text-white px-5 py-3 rounded-lg shadow-lg transform transition-all duration-500 ease-in-out`;
+
+  toast.classList.remove('hidden');
+  toastContent.style.opacity = '1';
+  toastContent.style.transform = 'translateY(0)';
+
+  
+  setTimeout(() => {
+    toastContent.style.opacity = '0';
+    toastContent.style.transform = 'translateY(-10px)';
+    setTimeout(() => toast.classList.add('hidden'), 500);
+  }, 3000);
+}
+
+
+
+            
+            if (loginForm) loginForm.addEventListener('submit', handleLogin);
+            if (signupForm) signupForm.addEventListener('submit', handleSignup);
+            if (showSignupLink) showSignupLink.addEventListener('click', (e) => { e.preventDefault(); showSignupForm(true); });
+            if (showLoginLink) showLoginLink.addEventListener('click', (e) => { e.preventDefault(); showSignupForm(false); });
+
+           
+            if (logoutButton) logoutButton.addEventListener('click', handleLogout);
+            if (newEntryForm) newEntryForm.addEventListener('submit', handleSaveEntry);
+            
+            
+            if (journalEntriesList) journalEntriesList.addEventListener('click', handleDeleteEntry);
+            
+            if (journalEntriesList) journalEntriesList.addEventListener('click', handleEditEntry);
+
+            
+            if (document.getElementById('new-entry-btn')) {
+            document.getElementById('new-entry-btn').addEventListener('click', () => {
+                window.location.href = 'entry.html';
+            });
+            }
+
+            
+            if (document.getElementById('profile-btn')) {
+            document.getElementById('profile-btn').addEventListener('click', () => {
+                window.location.href = 'profile.html';
+            });
+            }
+
+
+
+
+
+            
+            function init() {
+                token = localStorage.getItem('journalToken');
+                if (token) {
+                    
+                    showJournalPage(true);
+                } else {
+                    showJournalPage(false);
+                }
+            }
+
+            
+            init();
+
+        });
+    </script>
+    
+    <div id="editModal" class="fixed inset-0 bg-black bg-opacity-40 hidden flex items-center justify-center z-50">
+    <div class="bg-white/80 backdrop-blur-2xl rounded-2xl shadow-2xl border border-white/30 p-8 w-[28rem] transition-all animate-fade-in">
+    <h2 class="text-2xl font-semibold text-gray-800 mb-4 bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent">
+        
+    </h2>
+    <input id="editTitle" type="text" 
+           class="w-full border border-gray-300/50 rounded-lg px-3 py-2 mb-4 bg-white/60 focus:ring-2 focus:ring-purple-400 focus:outline-none transition-all" 
+           placeholder="Title" />
+    <textarea id="editContent" 
+              class="w-full border border-gray-300/50 rounded-lg px-3 py-2 mb-4 h-32 bg-white/60 focus:ring-2 focus:ring-purple-400 focus:outline-none transition-all resize-none" 
+              placeholder="Content"></textarea>
+    <div class="flex justify-end space-x-3">
+        <button id="cancelEdit" 
+                class="bg-gradient-to-r from-gray-400 to-gray-500 text-white px-4 py-2 rounded-lg shadow hover:shadow-lg transition-all hover:scale-105">
+            Cancel
+        </button>
+        <button id="saveEdit" 
+                class="bg-gradient-to-r from-amber-400 to-yellow-500 text-white px-4 py-2 rounded-lg shadow hover:shadow-lg transition-all hover:scale-105">
+            Save
+        </button>
+    </div>
+    </div>
+    </div>
+
+    
+    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-40 hidden flex items-center justify-center z-50">
+    <div class="bg-white/80 backdrop-blur-2xl rounded-2xl shadow-2xl border border-white/30 p-8 w-[24rem] transition-all animate-fade-in">
+    <h2 class="text-xl font-semibold text-gray-800 mb-3 bg-gradient-to-r from-red-500 to-pink-500 bg-clip-text text-transparent">
+        ⚠️ Delete Entry?
+    </h2>
+    <p class="text-gray-700 mb-6">Are you sure you want to permanently delete this journal entry?</p>
+    <div class="flex justify-end space-x-3">
+        <button id="cancelDelete" 
+                class="bg-gradient-to-r from-gray-400 to-gray-500 text-white px-4 py-2 rounded-lg shadow hover:shadow-lg transition-all hover:scale-105">
+            Cancel
+        </button>
+        <button id="confirmDelete" 
+                class="bg-gradient-to-r from-red-500 to-rose-600 text-white px-4 py-2 rounded-lg shadow hover:shadow-lg transition-all hover:scale-105">
+            Delete
+        </button>
+    </div>
+</div>
+    </div>
+
+    
+<div id="toast" class="fixed top-6 right-6 z-50 hidden">
+  <div id="toast-content" 
+       class="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-5 py-3 rounded-lg shadow-lg 
+              transform translate-y-0 opacity-100 transition-all duration-500 ease-in-out">
+    
+  </div>
+</div>
+<script src="theme.js"></script>
+</body>
+
+</html>

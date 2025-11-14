@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Profile — Journal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body{background:linear-gradient(135deg,#ede9fe,#ffe4e6);min-height:100vh}
+  </style>
+</head>
+<body class="font-sans flex items-center justify-center p-6">
+  <div class="w-full max-w-3xl">
+    <div class="mb-6 flex items-center justify-between">
+      <h1 class="text-3xl font-semibold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-500 to-pink-500">Profile</h1>
+      <a id="backBtn" href="index.html" class="inline-block px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">← Back</a>
+    </div>
+
+    <div id="profile-card" class="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-lg">
+      <div class="flex items-center gap-6">
+        <div id="avatar" class="w-24 h-24 rounded-full bg-indigo-100 flex items-center justify-center text-xl font-bold text-indigo-700"></div>
+        <div>
+          <div id="username" class="text-2xl font-medium text-gray-800">—</div>
+          <div id="memberSince" class="text-sm text-gray-500 mt-1">—</div>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 gap-4">
+        <div class="p-4 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg text-center">
+          <div class="text-sm text-gray-500">Entries</div>
+          <div id="entriesCount" class="text-2xl font-semibold text-indigo-700">0</div>
+        </div>
+        <div class="p-4 bg-gradient-to-br from-pink-50 to-rose-50 rounded-lg text-center">
+          <div class="text-sm text-gray-500">Last activity</div>
+          <div id="lastActivity" class="text-2xl font-semibold text-pink-600">—</div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex gap-3">
+        <button id="edit-profile-btn"
+        class="bg-yellow-400 text-white px-4 py-2 rounded hover:bg-yellow-500">
+        Edit profile
+        </button>
+
+        <button id="logoutBtn" class="px-4 py-2 rounded-lg bg-red-500 text-white font-medium">Sign out</button>
+      </div>
+
+      <div id="profile-note" class="mt-6 text-sm text-gray-600">Tip: you can customize theme and avatar later.</div>
+
+      
+        <div id="analytics-card"
+            class="mt-10 bg-white/70 backdrop-blur-xl rounded-2xl shadow-xl border border-white/20 p-8 animate-fadeInUp text-center">
+        
+        <h2 class="text-2xl font-semibold text-gray-800 mb-6">
+            Your Journal Insights ✨
+        </h2>
+
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+            
+            <div class="bg-gradient-to-br from-indigo-100 to-purple-100 p-5 rounded-xl shadow">
+            <p class="text-gray-500 text-sm">Total Entries</p>
+            <p id="totalEntries" class="text-3xl font-bold text-indigo-600 transition-all duration-700">0</p>
+            </div>
+
+            
+            <div class="bg-gradient-to-br from-pink-100 to-rose-100 p-5 rounded-xl shadow">
+            <p class="text-gray-500 text-sm">Average Words</p>
+            <p id="avgWords" class="text-3xl font-bold text-pink-600 transition-all duration-700">0</p>
+            </div>
+        </div>
+
+        
+        <p id="motivation" class="text-lg font-medium text-gray-700 italic">
+            Keep journaling 🌟
+        </p>
+        </div>
+    </div>
+  </div>
+
+  <script>
+    (async function () {
+      const API_BASE = "http://127.0.0.1:8080/journal";
+      const token = localStorage.getItem('journalToken');
+      if (!token) {
+        
+        window.location.href = 'index.html';
+        return;
+      }
+
+      const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+
+      
+      try {
+        const savedUsername = localStorage.getItem('journalUsername');
+        if (savedUsername) {
+        setText('username', savedUsername);
+        document.getElementById('avatar').textContent = savedUsername[0].toUpperCase();
+        } else {
+        setText('username', 'User');
+        document.getElementById('avatar').textContent = 'U';
+        }
+      } catch (e) {
+        setText('username', 'User');
+        document.getElementById('avatar').textContent = 'U';
+      }
+
+      
+      try {
+        const resp = await fetch(`${API_BASE}/journal`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (resp.ok) {
+          const entries = await resp.json();
+          setText('entriesCount', Array.isArray(entries) ? entries.length : 0);
+          if (Array.isArray(entries) && entries.length) {
+            
+            const latest = entries.reduce((a,b) => (new Date(a.date) > new Date(b.date) ? a : b));
+            setText('lastActivity', new Date(latest.date).toLocaleDateString());
+          } else {
+            setText('lastActivity', 'No entries yet');
+          }
+        } else {
+          setText('entriesCount', '0');
+          setText('lastActivity', '—');
+        }
+      } catch (err) {
+        setText('entriesCount', '0');
+        setText('lastActivity', '—');
+      }
+
+      
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('journalToken');
+        window.location.href = 'index.html';
+      });
+
+      document.getElementById('editProfileBtn').addEventListener('click', () => {
+        
+        alert('Edit profile (coming in Step 2)');
+      });
+    })();
+  </script>
+
+  <script>
+    
+document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('editModal');
+  const editBtn = document.getElementById('edit-profile-btn');
+  const cancelBtn = document.getElementById('cancelEditProfile');
+
+  const usernameInput = document.getElementById('displayNameInput');
+  const themeSelect = document.getElementById('themeSelect');
+  const changeUsernameBtn = document.getElementById('changeUsernameBtn');
+  const changeThemeBtn = document.getElementById('changeThemeBtn');
+
+  const token = localStorage.getItem('journalToken');
+  const API_BASE_URL = 'http://127.0.0.1:8080/journal';
+
+  
+  editBtn.addEventListener('click', () => {
+    usernameInput.value = localStorage.getItem('journalUsername') || '';
+    themeSelect.value = localStorage.getItem('journalTheme') || 'pastel';
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  });
+
+  
+  cancelBtn.addEventListener('click', () => {
+    modal.classList.remove('flex');
+    modal.classList.add('hidden');
+  });
+
+  
+  changeUsernameBtn.addEventListener('click', async () => {
+    const newName = usernameInput.value.trim();
+    const currentName = localStorage.getItem('journalUsername') || '';
+
+    if (!newName || newName === currentName) {
+      alert('Please enter a different username.');
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/user`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ userName: newName })
+      });
+
+      if (res.ok) {
+        alert('Username updated! Please log in again.');
+        localStorage.removeItem('journalToken');
+        window.location.href = 'index.html';
+      } else {
+        const msg = await res.text();
+        alert('Failed to update username: ' + msg);
+      }
+    } catch (err) {
+      console.error('Error updating username:', err);
+      alert('Network error while updating username.');
+    }
+  });
+
+  
+  changeThemeBtn.addEventListener('click', () => {
+    const newTheme = themeSelect.value;
+    localStorage.setItem('journalTheme', newTheme);
+    applyTheme(newTheme);
+
+    const toast = document.createElement('div');
+    toast.textContent = 'Theme applied ✓';
+    toast.className =
+      'fixed bottom-6 right-6 bg-green-500 text-white font-medium py-2 px-4 rounded-lg shadow-lg';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 1500);
+  });
+});
+
+    
+document.addEventListener("DOMContentLoaded", () => {
+  const token = localStorage.getItem("journalToken");
+
+  const changePassBtn = document.createElement("button");
+  changePassBtn.textContent = "Change Password";
+  changePassBtn.className =
+    "bg-indigo-500 text-white px-4 py-2 rounded hover:bg-indigo-600";
+  document.querySelector(".mt-6.flex.gap-3").appendChild(changePassBtn);
+
+  const modal = document.getElementById("changePassModal");
+  const cancelBtn = document.getElementById("cancelChangePass");
+  const saveBtn = document.getElementById("saveNewPassword");
+
+  const oldInput = document.getElementById("oldPasswordInput");
+  const newInput = document.getElementById("newPasswordInput");
+  const confirmInput = document.getElementById("confirmPasswordInput");
+
+  
+  changePassBtn.addEventListener("click", () => {
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  });
+
+  
+  cancelBtn.addEventListener("click", () => {
+    modal.classList.remove("flex");
+    modal.classList.add("hidden");
+    oldInput.value = newInput.value = confirmInput.value = "";
+  });
+
+  
+  saveBtn.addEventListener("click", async () => {
+    const oldPassword = oldInput.value.trim();
+    const newPassword = newInput.value.trim();
+    const confirmPassword = confirmInput.value.trim();
+
+    if (!oldPassword || !newPassword || !confirmPassword) {
+      alert("All fields are required.");
+      return;
+    }
+
+    try {
+      const res = await fetch("http://127.0.0.1:8080/journal/user/change-password", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ oldPassword, newPassword, confirmPassword })
+      });
+
+      const text = await res.text();
+
+      if (res.ok) {
+        alert("Password changed successfully! Please log in again.");
+        localStorage.removeItem("journalToken");
+        window.location.href = "index.html";
+      } else {
+        alert(text || "Failed to change password");
+      }
+
+    } catch (err) {
+      console.error("Error:", err);
+      alert("Network error while changing password.");
+    }
+  });
+});
+
+    </script>
+
+    <script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const API_BASE = "http://127.0.0.1:8080/journal";
+  const token = localStorage.getItem("journalToken");
+
+  const totalEl = document.getElementById("totalEntries");
+  const avgEl = document.getElementById("avgWords");
+  const msgEl = document.getElementById("motivation");
+
+  
+  const cached = JSON.parse(localStorage.getItem("journalStats"));
+  if (cached) {
+    totalEl.textContent = cached.total;
+    avgEl.textContent = cached.avg;
+    msgEl.textContent = cached.msg;
+  } else {
+    msgEl.textContent = "Loading your insights ⏳";
+  }
+
+  
+  try {
+    const res = await fetch(`${API_BASE}/journal`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error("Fetch failed");
+
+    const entries = await res.json();
+
+    if (!entries.length) {
+      const stats = { total: 0, avg: 0, msg: "Start writing your first entry 💭" };
+      updateUI(stats);
+      cacheStats(stats);
+      return;
+    }
+
+    const total = entries.length;
+    const totalWords = entries.reduce((sum, e) => sum + e.content.split(/\s+/).length, 0);
+    const avg = Math.round(totalWords / total);
+
+    
+    let msg = "";
+    if (total < 3) msg = "Everyone starts small — keep going 🌱";
+    else if (avg < 150) msg = "Try writing a bit more today 🖋️";
+    else if (avg < 400) msg = "You’re building a thoughtful habit 💪";
+    else msg = "You write like a pro 🧠🔥";
+
+    const stats = { total, avg, msg };
+
+    
+    updateUI(stats);
+    cacheStats(stats);
+
+  } catch (err) {
+    console.warn("⚠️ Using cached stats (offline):", err);
+    if (!cached) msgEl.textContent = "No data available offline 😔";
+  }
+
+  
+  function updateUI({ total, avg, msg }) {
+    totalEl.textContent = total;
+    avgEl.textContent = avg;
+    msgEl.textContent = msg;
+  }
+
+  function cacheStats(stats) {
+    localStorage.setItem("journalStats", JSON.stringify(stats));
+  }
+});
+</script>
+
+
+
+
+
+  
+<div id="editModal"
+     class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden items-center justify-center z-50">
+  <div class="bg-white rounded-2xl shadow-2xl p-8 w-[26rem] animate-fadeInUp text-center">
+  <h2 class="text-2xl font-semibold text-gray-800 mb-6">Edit Profile</h2>
+
+  
+  <div class="text-left mb-6">
+    <label class="block text-gray-700 font-medium mb-2">Display Name</label>
+    <div class="flex gap-2">
+      <input id="displayNameInput"
+             type="text"
+             placeholder="Display name"
+             class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-400 focus:outline-none" />
+      <button id="changeUsernameBtn"
+              class="px-3 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition">
+        Change
+      </button>
+    </div>
+  </div>
+
+  
+  <div class="text-left mb-6">
+    <label class="block text-gray-700 font-medium mb-2">Theme</label>
+    <div class="flex gap-2">
+      <select id="themeSelect"
+              class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-400 focus:outline-none">
+        <option value="pastel">Pastel (default)</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+      <button id="changeThemeBtn"
+              class="px-3 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition">
+        Apply
+      </button>
+    </div>
+  </div>
+
+  
+  <div class="flex justify-end gap-3 mt-6">
+    <button id="cancelEditProfile"
+            class="px-4 py-2 rounded-lg bg-gray-400 text-white hover:bg-gray-500 transition">
+      Close
+    </button>
+  </div>
+</div>
+</div>
+
+
+<div id="changePassModal"
+     class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden items-center justify-center z-50">
+  <div class="bg-white rounded-2xl shadow-2xl p-8 w-[26rem] animate-fadeInUp text-center">
+    <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+      Change Password
+    </h2>
+
+    <input id="oldPasswordInput" type="password" placeholder="Current password"
+           class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
+    <input id="newPasswordInput" type="password" placeholder="New password"
+           class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
+    <input id="confirmPasswordInput" type="password" placeholder="Confirm new password"
+           class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-6 focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
+
+    <div class="flex justify-end gap-3">
+      <button id="cancelChangePass"
+              class="px-4 py-2 rounded-lg bg-gray-400 text-white hover:bg-gray-500 transition">
+        Cancel
+      </button>
+      <button id="saveNewPassword"
+              class="px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 text-white hover:shadow-lg transition">
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="theme.js"></script>
+
+</body>
+</html>

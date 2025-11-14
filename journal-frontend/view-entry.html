@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View Journal Entry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+
+    
+    .glow-card {
+    position: relative;
+    overflow: hidden;
+    }
+
+    body {
+  background: linear-gradient(to bottom right, #ede9fe, #f5d0fe, #ffe4e6);
+  min-height: 100vh;
+}
+
+    .glow-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at center, rgba(99, 102, 241, 0.15), transparent 70%);
+    z-index: 0;
+    }
+
+    .glow-card > * {
+    position: relative;
+    z-index: 1;
+    }
+
+
+    .loader {
+        border-top-color: #4f46e5;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeInUp { animation: fadeInUp 0.5s ease-out; }
+
+    
+    #entry-loader {
+        backdrop-filter: blur(6px);
+        background-color: rgba(255, 255, 255, 0.6);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+    }
+    #entry-loader.show {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    #entry-content {
+  background: linear-gradient(to bottom right, rgba(79,70,229,0.03), rgba(236,72,153,0.03));
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  color: #2e2e2e;
+  animation: fadeInUp 0.6s ease-out;
+   white-space: pre-wrap;      
+  word-break: break-word;     
+  overflow-wrap: anywhere;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeInUp {
+  animation: fadeInUp 0.7s ease-out;
+}
+
+
+[contenteditable="true"] {
+  overflow: hidden;
+  resize: none;
+  min-height: 6rem;
+  transition: all 0.25s ease;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+[contenteditable="true"]:focus {
+  outline: none;
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.25), 0 0 25px rgba(236, 72, 153, 0.15);
+  transition: box-shadow 0.3s ease;
+}
+
+
+
+
+    </style>
+
+</head>
+
+<body class="bg-gray-50 min-h-screen flex items-center justify-center font-sans">
+  
+    <div id="entry-loader" class="fixed inset-0 flex flex-col items-center justify-center hidden">
+    <div class="loader w-10 h-10 border-4 border-gray-200 rounded-full border-t-indigo-500 animate-spin"></div>
+    <span class="mt-4 text-gray-700 font-medium">Loading entry...</span>
+    </div>
+
+
+  
+    <div id="entry-container"
+     class="hidden max-w-5xl w-full rounded-xl shadow-xl p-12 animate-fadeInUp
+            bg-transparent backdrop-blur-sm">
+
+    
+    <div class="w-full max-w-5xl bg-white rounded-2xl shadow-2xl p-12 mb-24 glow-card">
+        <div class="text-center mb-10">
+        
+        <h1 id="entry-title"
+            class="text-5xl font-semibold tracking-tight leading-snug 
+                    bg-gradient-to-r from-indigo-600 via-purple-500 to-pink-500 
+                    bg-clip-text text-transparent drop-shadow-[0_2px_6px_rgba(147,51,234,0.3)] 
+                    animate-fadeInUp">
+        </h1>
+
+        
+        <div class="mt-3 mx-auto w-1/2 h-[3px] bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 rounded-full opacity-60"></div>
+
+        
+        <p id="entry-date" class="text-sm text-purple-700/80 italic mt-4 tracking-wide"></p>
+        </div>
+
+
+
+        <div id="entry-content"
+     class="whitespace-pre-wrap mb-8 text-gray-800 text-lg leading-relaxed 
+            bg-white/20 backdrop-blur-xl rounded-2xl shadow-lg 
+            border border-white/30 p-8 
+            bg-gradient-to-br from-white/30 via-purple-50/20 to-pink-50/10 
+            transition-all duration-500 hover:shadow-[0_8px_25px_rgba(147,51,234,0.2)] hover:scale-[1.01]"
+            contenteditable="false"></div>
+            
+</div>
+
+
+
+        <footer class="flex justify-between items-center mt-16 pt-8 border-t border-purple-200/30">
+
+  <a href="index.html"
+      class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-500 
+              text-white font-semibold px-6 py-2 rounded-lg shadow-md 
+              hover:from-indigo-600 hover:to-purple-600 hover:shadow-lg 
+              transition-all duration-300 transform hover:-translate-y-0.5">
+      ← Back to Journal
+  </a>
+
+  <div class="space-x-4 flex">
+      <button id="edit-btn"
+      class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-amber-500 
+              text-white font-semibold px-6 py-2 rounded-lg shadow-md 
+              hover:from-amber-500 hover:to-amber-600 hover:shadow-lg 
+              transition-all duration-300 transform hover:-translate-y-0.5">
+      ✏️ Edit
+      </button>
+      <button id="delete-btn"
+      class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-500 to-red-600 
+              text-white font-semibold px-6 py-2 rounded-lg shadow-md 
+              hover:from-red-600 hover:to-red-700 hover:shadow-lg 
+              transition-all duration-300 transform hover:-translate-y-0.5">
+      🗑️ Delete
+      </button>
+  </div>
+</footer>
+
+    </div>
+    </div>
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const API_BASE_URL = 'http://localhost:8080/journal';
+      const token = localStorage.getItem('journalToken');
+      const params = new URLSearchParams(window.location.search);
+      const entryId = params.get('id');
+
+      const entryLoader = document.getElementById('entry-loader');
+      const entryContainer = document.getElementById('entry-container');
+      const titleEl = document.getElementById('entry-title');
+      const dateEl = document.getElementById('entry-date');
+      const contentEl = document.getElementById('entry-content');
+
+      if (!token || !entryId) {
+        alert('Invalid session or missing entry ID.');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      
+        entryLoader.classList.remove('hidden');
+        setTimeout(() => entryLoader.classList.add('show'), 10);  
+
+        try {
+        const response = await fetch(`${API_BASE_URL}/id/${entryId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!response.ok) throw new Error(`Failed to fetch entry: ${response.status}`);
+
+        const entry = await response.json();
+
+        
+        titleEl.textContent = entry.title;
+        dateEl.textContent = new Date(entry.date).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        });
+        contentEl.textContent = entry.content;
+
+        } catch (err) {
+        console.error('Error fetching entry:', err);
+        alert('Failed to load entry details.');
+        window.location.href = 'index.html';
+        } finally {
+        
+        entryLoader.classList.remove('show');
+        setTimeout(() => {
+            entryLoader.classList.add('hidden');
+            entryContainer.classList.remove('hidden');
+        }, 400); 
+        }
+
+
+      
+        const editBtn = document.getElementById('edit-btn');
+        const deleteBtn = document.getElementById('delete-btn');
+        const entryContent = document.getElementById('entry-content');
+
+        let isEditing = false;
+        let originalContent = '';
+
+        editBtn.addEventListener('click', async () => {
+       
+        if (!isEditing) {
+            isEditing = true;
+            originalContent = entryContent.innerText.trim();
+            entryContent.contentEditable = "true";
+            entryContent.focus();
+            autoExpand(entryContent);
+
+            
+            entryContent.classList.add("ring-2", "ring-purple-400", "ring-offset-2", "shadow-xl");
+
+            
+            editBtn.innerHTML = "💾 Save";
+            deleteBtn.innerHTML = "❌ Cancel";
+            deleteBtn.classList.replace("bg-red-500", "bg-gray-400");
+            deleteBtn.classList.replace("hover:bg-red-600", "hover:bg-gray-500");
+            return;
+        }
+
+        
+        const newContent = entryContent.innerText.trim();
+        if (newContent === originalContent) {
+            alert("No changes to save!");
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/id/${entryId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ content: newContent })
+            });
+
+            if (response.ok) {
+            isEditing = false;
+            entryContent.contentEditable = "false";
+            entryContent.classList.remove("ring-2", "ring-purple-400", "ring-offset-2", "shadow-xl");
+
+            
+            editBtn.innerHTML = "✏️ Edit";
+            deleteBtn.innerHTML = "🗑️ Delete";
+            deleteBtn.classList.replace("bg-gray-400", "bg-red-500");
+            deleteBtn.classList.replace("hover:bg-gray-500", "hover:bg-red-600");
+
+            
+            showSaveSuccess();
+            } else {
+            alert("⚠️ Failed to save entry.");
+            }
+        } catch (err) {
+            alert("🚫 Network error while saving entry.");
+        }
+        });
+
+        
+        deleteBtn.addEventListener('click', () => {
+        if (isEditing) {
+            isEditing = false;
+            entryContent.contentEditable = "false";
+            entryContent.innerText = originalContent;
+            entryContent.classList.remove("ring-2", "ring-purple-400", "ring-offset-2", "shadow-xl");
+
+            
+            editBtn.innerHTML = "✏️ Edit";
+            deleteBtn.innerHTML = "🗑️ Delete";
+            deleteBtn.classList.replace("bg-gray-400", "bg-red-500");
+            deleteBtn.classList.replace("hover:bg-gray-500", "hover:bg-red-600");
+        }
+        });
+
+        
+        function autoExpand(el) {
+        
+        el.style.transition = 'height 0.25s ease, box-shadow 0.2s ease';
+        el.style.overflow = 'hidden';
+
+        const resize = () => {
+            el.style.overflow = 'hidden';
+            el.style.height = 'auto'; 
+            const newHeight = el.scrollHeight + 10; 
+            el.style.height = newHeight + 'px'; 
+        };
+
+       
+        el.addEventListener('input', resize);
+
+        
+        resize();
+        }
+
+
+
+        
+        function showSaveSuccess() {
+        const tick = document.createElement('div');
+        tick.textContent = "✓ Saved";
+        tick.className = "fixed bottom-6 right-6 bg-green-500 text-white font-medium py-2 px-4 rounded-lg shadow-lg animate-bounce";
+        document.body.appendChild(tick);
+        setTimeout(() => tick.remove(), 1500);
+        }
+
+        
+        const deleteModal = document.getElementById('deleteModal');
+        const confirmDeleteBtn = document.getElementById('confirmDelete');
+        const cancelDeleteBtn = document.getElementById('cancelDelete');
+
+        document.getElementById('delete-btn').addEventListener('click', () => {
+        deleteModal.classList.remove('hidden', 'opacity-0');
+        deleteModal.classList.add('flex');
+        });
+
+        cancelDeleteBtn.addEventListener('click', () => {
+        deleteModal.classList.remove('flex');
+        deleteModal.classList.add('hidden');
+        });
+
+        confirmDeleteBtn.addEventListener('click', async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/id/${entryId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (response.ok) {
+            deleteModal.classList.remove('flex');
+            deleteModal.classList.add('hidden');
+            document.body.style.opacity = '0';
+            setTimeout(() => (window.location.href = 'index.html'), 300);
+            } else {
+            alert('Failed to delete entry.');
+            }
+        } catch (err) {
+            alert('Network error while deleting entry.');
+        }
+        });
+
+
+       
+
+    });
+  </script>
+
+  
+<div id="deleteModal"
+  class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden items-center justify-center z-50 transition-opacity">
+  <div class="bg-white rounded-xl shadow-2xl p-8 w-96 animate-fadeInUp text-center border border-gray-200">
+    <h2 class="text-xl font-semibold text-gray-800 mb-3">Delete Entry?</h2>
+    <p class="text-gray-500 mb-6">Are you sure you want to permanently delete this journal entry?</p>
+    <div class="flex justify-center gap-4">
+      <button id="cancelDelete"
+        class="px-5 py-2 rounded-lg bg-gray-300 text-gray-800 font-medium hover:bg-gray-400 transition-all">
+        Cancel
+      </button>
+      <button id="confirmDelete"
+        class="px-5 py-2 rounded-lg bg-gradient-to-r from-red-500 to-red-600 text-white font-medium shadow-md 
+        hover:from-red-600 hover:to-red-700 hover:shadow-lg transition-all">
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
+<script src="theme.js"></script>
+</body>
+</html>

@@ -110,19 +110,19 @@ public class SpringSecurity {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(request -> request
-                        // ✅ Let all OPTIONS (preflight) requests pass freely
+
                         .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // ✅ Let login and signup APIs open
+
                         .antMatchers("/public/**").permitAll()
-                        // ✅ Authenticated endpoints
+
                         .antMatchers("/journal/**", "/user/**").authenticated()
-                        // ✅ Admin endpoints
+
                         .antMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
-                // ✅ No sessions for JWT
+
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // ✅ Add JWT filter
+
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
@@ -148,11 +148,16 @@ public class SpringSecurity {
         CorsConfiguration configuration = new CorsConfiguration();
 
         // 👇 Must match exactly your frontend origin
-        configuration.setAllowedOrigins(Arrays.asList("http://127.0.0.1:5500"));
+        configuration.setAllowedOrigins(Arrays.asList(
+                "http://127.0.0.1:5500",
+                "http://localhost:5500"
+        ));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
         configuration.setExposedHeaders(Arrays.asList("Authorization"));
         configuration.setAllowCredentials(true);
+        configuration.applyPermitDefaultValues();
+
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);

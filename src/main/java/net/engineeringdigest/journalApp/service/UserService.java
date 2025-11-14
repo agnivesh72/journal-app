@@ -33,17 +33,38 @@ public class UserService {
 //    private static final Logger logger = LoggerFactory.getLogger(UserService.class);
 
 
-    public boolean saveNewUser(User user){
-        try{
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
-            user.setRoles(Arrays.asList("USER"));
+    public boolean saveNewUser(User user) {
+        try {
+            //
+            if (user.getPassword() != null && user.getPassword() != "") {
+                String pwd = user.getPassword();
+
+                // bcrypt-encoded passwords start with "$2a$", "$2b$", or "$2y$"
+                if (!pwd.startsWith("$2a$") && !pwd.startsWith("$2b$") && !pwd.startsWith("$2y$")) {
+                    user.setPassword(passwordEncoder.encode(pwd));
+                }
+            } else {
+                // ⚠️ Don't overwrite password if nothing is provided
+                User existing = userRepository.findByUserName(user.getUserName());
+                if (existing != null) {
+                    user.setPassword(existing.getPassword());
+                }
+            }
+
+
+            if (user.getRoles() == null || user.getRoles().isEmpty()) {
+                user.setRoles(Arrays.asList("USER"));
+            }
+
             userRepository.save(user);
             return true;
-        }catch(Exception e){
-            log.error("Error Occurred for {} :",user.getUserName(), e);
+
+        } catch (Exception e) {
+            log.error("Error occurred while saving user {} :", user.getUserName(), e);
             return false;
         }
     }
+
 
     public void saveUser(User user){
         userRepository.save(user);

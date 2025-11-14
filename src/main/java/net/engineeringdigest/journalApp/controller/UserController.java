@@ -10,14 +10,22 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/user")
 public class UserController {
 
     @Autowired
+    private net.engineeringdigest.journalApp.utilis.JwtUtil jwtUtil;
+
+    @Autowired
     private UserService userService;
+
 
     @Autowired
     private UserRepository userRepository;
@@ -25,17 +33,78 @@ public class UserController {
     @Autowired
     private WeatherService weatherService;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @PutMapping
-    public ResponseEntity<?> updateUser(@RequestBody User user)
-    {
+    public ResponseEntity<?> updateUser(@RequestBody User user) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String userName = authentication.getName();
         User userInDb = userService.findByUserName(userName);
-        userInDb.setUserName(user.getUserName());
-        userInDb.setPassword(user.getPassword());
-        userService.saveNewUser(userInDb);
+        if (userInDb == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        // Only update username if provided
+        if (user.getUserName() != null && !user.getUserName().trim().isEmpty()) {
+            userInDb.setUserName(user.getUserName().trim());
+        }
+
+        // Only update password if client provided a new password
+        if (user.getPassword() != null && !user.getPassword().trim().isEmpty()) {
+            // Encode and set new password
+            userInDb.setPassword(passwordEncoder.encode(user.getPassword().trim()));
+        }
+
+        // Save using repository or a service method that does NOT double-encode.
+        userRepository.save(userInDb);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
+
+    @PutMapping("/change-password")
+    public ResponseEntity<?> changePassword(@RequestBody Map<String, String> payload) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        User userInDb = userService.findByUserName(username);
+
+        if (userInDb == null) {
+            return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);
+        }
+
+        String oldPassword = payload.get("oldPassword");
+        String newPassword = payload.get("newPassword");
+        String confirmPassword = payload.get("confirmPassword");
+
+
+        if (oldPassword == null || newPassword == null || confirmPassword == null ||
+                oldPassword.isEmpty() || newPassword.isEmpty() || confirmPassword.isEmpty()) {
+            return new ResponseEntity<>("All password fields are required", HttpStatus.BAD_REQUEST);
+        }
+
+
+        if (!passwordEncoder.matches(oldPassword, userInDb.getPassword())) {
+            return new ResponseEntity<>("Old password is incorrect", HttpStatus.UNAUTHORIZED);
+        }
+
+
+        if (!newPassword.equals(confirmPassword)) {
+            return new ResponseEntity<>("New passwords do not match", HttpStatus.BAD_REQUEST);
+        }
+
+
+        if (passwordEncoder.matches(newPassword, userInDb.getPassword())) {
+            return new ResponseEntity<>("New password cannot be the same as the old one", HttpStatus.BAD_REQUEST);
+        }
+
+
+        userInDb.setPassword(passwordEncoder.encode(newPassword.trim()));
+        userRepository.save(userInDb);
+
+        return new ResponseEntity<>("Password updated successfully", HttpStatus.OK);
+    }
+
+
+
 
     @DeleteMapping
     public ResponseEntity<?> deleteUserById(@RequestBody User user)
